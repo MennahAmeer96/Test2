@@ -1,0 +1,255 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.qz-wrap{padding:1rem 0;font-family:var(--font-sans)}
+.qz-header{text-align:center;padding:1.5rem 1rem 1rem}
+.qz-title{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.qz-subtitle{font-size:14px;color:var(--color-text-secondary);margin-top:4px}
+.qz-progress-row{display:flex;align-items:center;gap:12px;padding:0 1rem;margin-bottom:1rem}
+.qz-bar-bg{flex:1;height:8px;border-radius:4px;background:var(--color-background-secondary)}
+.qz-bar-fill{height:8px;border-radius:4px;transition:width 0.4s ease;background:linear-gradient(90deg,#1D9E75,#7F77DD,#D4537E)}
+.qz-count{font-size:13px;font-weight:500;color:var(--color-text-secondary);min-width:46px;text-align:right}
+.qz-dots{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:0 0.5rem;margin-bottom:1.25rem}
+.qz-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;cursor:pointer;border:2px solid transparent;transition:all 0.2s}
+.qz-dot.idle{background:#F1EFE8;color:#5F5E5A;border-color:#D3D1C7}
+.qz-dot.current{border-color:#7F77DD;background:#EEEDFE;color:#3C3489}
+.qz-dot.ok{background:#639922;color:#EAF3DE;border-color:#3B6D11}
+.qz-dot.bad{background:#E24B4A;color:#FCEBEB;border-color:#A32D2D}
+.qz-card{margin:0 1rem 1rem;border-radius:16px;padding:1.5rem 1.5rem 1.5rem 1.75rem;position:relative;overflow:hidden;background:var(--color-background-primary);border:1.5px solid var(--color-border-tertiary)}
+.qz-card-accent{position:absolute;top:0;left:0;width:6px;height:100%;border-radius:16px 0 0 16px}
+.qz-section-badge{display:inline-block;font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.badge-mc{background:#EEEDFE;color:#3C3489}
+.badge-tf{background:#E1F5EE;color:#085041}
+.qz-num{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px}
+.qz-qtext{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.5;margin-bottom:1.1rem}
+.opt-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--color-background-secondary);border:1.5px solid transparent;border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:14px;color:var(--color-text-primary);cursor:pointer;transition:all 0.15s}
+.opt-btn:hover:not(:disabled){background:var(--color-background-tertiary);border-color:var(--color-border-secondary)}
+.opt-letter{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;background:#D3D1C7;color:#444441}
+.opt-btn.correct{background:#EAF3DE;border-color:#639922}
+.opt-btn.correct .opt-letter{background:#639922;color:#EAF3DE}
+.opt-btn.correct .opt-text{color:#27500A}
+.opt-btn.wrong{background:#FCEBEB;border-color:#E24B4A}
+.opt-btn.wrong .opt-letter{background:#E24B4A;color:#FCEBEB}
+.opt-btn.wrong .opt-text{color:#A32D2D}
+.opt-btn:disabled{cursor:default}
+.tf-row{display:flex;gap:10px}
+.tf-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 12px;border-radius:12px;border:1.5px solid transparent;font-size:15px;font-weight:500;cursor:pointer;transition:all 0.15s;background:var(--color-background-secondary);color:var(--color-text-primary)}
+.tf-btn:hover:not(:disabled){border-color:var(--color-border-secondary);background:var(--color-background-tertiary)}
+.tf-icon{font-size:20px}
+.tf-btn.correct{background:#EAF3DE;border-color:#639922;color:#27500A}
+.tf-btn.wrong{background:#FCEBEB;border-color:#E24B4A;color:#A32D2D}
+.tf-btn:disabled{cursor:default}
+.qz-feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.fb-ok{background:#EAF3DE;color:#27500A}
+.fb-bad{background:#FCEBEB;color:#A32D2D}
+.qz-nav{display:flex;justify-content:space-between;align-items:center;padding:0 1rem;margin-top:0.5rem}
+.nav-btn{padding:10px 22px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);transition:all 0.15s}
+.nav-btn:hover:not(:disabled){background:var(--color-background-secondary)}
+.nav-btn:disabled{opacity:0.3;cursor:default}
+.nav-btn.primary{background:#7F77DD;border-color:#7F77DD;color:#EEEDFE}
+.nav-btn.primary:hover:not(:disabled){background:#534AB7}
+.qz-score{text-align:center;padding:2rem 1rem}
+.score-ring{width:130px;height:130px;border-radius:50%;margin:0 auto 1.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:500}
+.score-big{font-size:34px;line-height:1}
+.score-pct{font-size:14px;margin-top:2px}
+.score-msg{font-size:17px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.score-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem}
+.score-breakdown{display:flex;gap:10px;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap}
+.score-pill{padding:6px 16px;border-radius:20px;font-size:13px;font-weight:500}
+.pill-ok{background:#EAF3DE;color:#27500A}
+.pill-bad{background:#FCEBEB;color:#A32D2D}
+.pill-mc{background:#EEEDFE;color:#3C3489}
+.pill-tf{background:#E1F5EE;color:#085041}
+.retry-btn{padding:12px 32px;border-radius:12px;font-size:15px;font-weight:500;cursor:pointer;background:#7F77DD;border:none;color:#EEEDFE}
+.retry-btn:hover{background:#534AB7}
+</style>
+
+<div class="qz-wrap">
+  <div class="qz-header">
+    <div class="qz-title">Cybercrime Quiz — Lecture 2</div>
+    <div class="qz-subtitle">60 questions — 30 multiple choice &amp; 30 true/false</div>
+  </div>
+  <div id="main"></div>
+</div>
+
+<script>
+const ACCENTS=['#1D9E75','#7F77DD','#D4537E','#BA7517','#378ADD','#D85A30','#993556','#0F6E56','#534AB7','#993C1D','#185FA5','#3B6D11','#854F0B','#1D9E75','#7F77DD','#D4537E','#BA7517','#378ADD','#D85A30','#993556','#0F6E56','#534AB7','#993C1D','#185FA5','#3B6D11','#854F0B','#1D9E75','#7F77DD','#D4537E','#BA7517','#378ADD','#D85A30','#993556','#0F6E56','#534AB7','#993C1D','#185FA5','#3B6D11','#854F0B','#1D9E75','#0F6E56','#534AB7','#993C1D','#185FA5','#3B6D11','#854F0B','#1D9E75','#7F77DD','#D4537E','#BA7517','#378ADD','#D85A30','#993556','#0F6E56','#534AB7','#993C1D','#185FA5','#3B6D11','#854F0B','#1D9E75'];
+
+const QS=[
+  {type:'mc',text:'What is a computer virus?',opts:['A hardware failure','A malicious program that replicates itself','A network device','A type of firewall'],ans:1},
+  {type:'mc',text:'Which malware spreads without attaching to a program?',opts:['Trojan','Worm','Virus','Spyware'],ans:1},
+  {type:'mc',text:'A Trojan horse is:',opts:['A hardware device','A malicious program disguised as legitimate software','A firewall','A network protocol'],ans:1},
+  {type:'mc',text:'Backdoors allow:',opts:['Faster internet','Bypass authentication systems','Data encryption','File compression'],ans:1},
+  {type:'mc',text:'A bot is:',opts:['A hardware tool','A manual process','An automated software program','A database'],ans:2},
+  {type:'mc',text:'What does CIA in cybersecurity stand for?',opts:['Confidentiality, Integrity, Availability','Control, Internet, Access','Code, Internet, Application','Confidentiality, Internet, Authority'],ans:0},
+  {type:'mc',text:'Confidentiality means:',opts:['Data availability','Data privacy and restricted access','Data speed','Data deletion'],ans:1},
+  {type:'mc',text:'Integrity refers to:',opts:['Protecting data accuracy','Increasing storage','Data sharing','Faster processing'],ans:0},
+  {type:'mc',text:'Availability ensures:',opts:['Data is always accessible to authorized users','Data encryption','Data deletion','Data corruption'],ans:0},
+  {type:'mc',text:'Malware stands for:',opts:['Malicious hardware','Malicious software','Multiple applications','Managed software'],ans:1},
+  {type:'mc',text:'Spyware is used to:',opts:['Protect systems','Record user activities secretly','Improve speed','Compress files'],ans:1},
+  {type:'mc',text:'Ransomware does what?',opts:['Deletes files','Encrypts files and demands payment','Compresses files','Backup data'],ans:1},
+  {type:'mc',text:'Adware mainly:',opts:['Displays advertisements','Encrypts files','Blocks internet','Deletes files'],ans:0},
+  {type:'mc',text:'Botnets are:',opts:['Secure networks','Groups of infected devices controlled by hackers','Backup systems','Antivirus programs'],ans:1},
+  {type:'mc',text:'Phishing aims to:',opts:['Improve security','Steal personal information','Speed up internet','Compress data'],ans:1},
+  {type:'mc',text:'MITM attack stands for:',opts:['Man In The Middle','Machine In The Main','Main Internet Method','Man Internet Mode'],ans:0},
+  {type:'mc',text:'DDoS attacks aim to:',opts:['Speed up systems','Overload servers with traffic','Protect networks','Backup files'],ans:1},
+  {type:'mc',text:'Brute force attacks try to:',opts:['Guess passwords by trying combinations','Encrypt data','Block internet','Delete files'],ans:0},
+  {type:'mc',text:'SQL Injection targets:',opts:['Hardware','Databases','Networks','Memory'],ans:1},
+  {type:'mc',text:'DNS attacks redirect users to:',opts:['Safe websites','Malicious websites','Faster networks','Offline systems'],ans:1},
+  {type:'mc',text:'Romance scams usually occur on:',opts:['Banking sites','Dating websites','Gaming sites','Search engines'],ans:1},
+  {type:'mc',text:'Dridex malware mainly steals:',opts:['Games','Banking information','Videos','Photos'],ans:1},
+  {type:'mc',text:'Emotet malware is used to:',opts:['Backup files','Steal data and install other malware','Increase internet speed','Delete logs'],ans:1},
+  {type:'mc',text:'Strong passwords should include:',opts:['Only numbers','Only letters','Letters, numbers, and symbols','Only symbols'],ans:2},
+  {type:'mc',text:'Public Wi-Fi networks are:',opts:['Always secure','Safe for banking','Easily accessed by hackers','Faster always'],ans:2},
+  {type:'mc',text:'Cybersecurity protects:',opts:['Physical machines only','Digital data and systems','Only networks','Only emails'],ans:1},
+  {type:'mc',text:'Backup refers to:',opts:['Deleting files','Saving extra copies of data','Compressing files','Encrypting data'],ans:1},
+  {type:'mc',text:'Data archiving is used for:',opts:['Short-term storage','Long-term storage','Deleting data','Encrypting data'],ans:1},
+  {type:'mc',text:'Data disposal means:',opts:['Sharing data','Securely destroying data','Encrypting data','Backing up data'],ans:1},
+  {type:'mc',text:'Antivirus software helps to:',opts:['Spread viruses','Protect systems from malware','Increase RAM','Delete backups'],ans:1},
+  {type:'tf',text:'A virus can replicate itself.',ans:true},
+  {type:'tf',text:'Worms require human interaction to spread.',ans:false},
+  {type:'tf',text:'Trojan horse appears as legitimate software.',ans:true},
+  {type:'tf',text:'Bots can be used for malicious purposes.',ans:true},
+  {type:'tf',text:'Confidentiality means protecting data from unauthorized access.',ans:true},
+  {type:'tf',text:'Integrity ensures data accuracy.',ans:true},
+  {type:'tf',text:'Availability means data is always accessible to authorized users.',ans:true},
+  {type:'tf',text:'Malware means malicious hardware.',ans:false},
+  {type:'tf',text:'Spyware secretly collects user information.',ans:true},
+  {type:'tf',text:'Ransomware encrypts files and asks for payment.',ans:true},
+  {type:'tf',text:'Phishing is used to steal personal data.',ans:true},
+  {type:'tf',text:'MITM attacks intercept communication.',ans:true},
+  {type:'tf',text:'DDoS attacks increase server performance.',ans:false},
+  {type:'tf',text:'Brute force attacks guess passwords by trial and error.',ans:true},
+  {type:'tf',text:'SQL injection targets databases.',ans:true},
+  {type:'tf',text:'DNS attacks redirect users to malicious sites.',ans:true},
+  {type:'tf',text:'Strong passwords improve security.',ans:true},
+  {type:'tf',text:'Using the same password everywhere is safe.',ans:false},
+  {type:'tf',text:'Public Wi-Fi is always secure.',ans:false},
+  {type:'tf',text:'Antivirus software helps detect malware.',ans:true},
+  {type:'tf',text:'Data backup protects against data loss.',ans:true},
+  {type:'tf',text:'Archiving data is used for long-term storage.',ans:true},
+  {type:'tf',text:'Data disposal means deleting data securely.',ans:true},
+  {type:'tf',text:'Cybersecurity protects networks and data.',ans:true},
+  {type:'tf',text:'Government systems can be targets of cyber attacks.',ans:true},
+  {type:'tf',text:'Healthcare systems can be hacked.',ans:true},
+  {type:'tf',text:'Educational institutions are not targeted by hackers.',ans:false},
+  {type:'tf',text:'Encryption helps ensure confidentiality.',ans:true},
+  {type:'tf',text:'Updating software improves security.',ans:true},
+  {type:'tf',text:'Sharing personal information online is always safe.',ans:false},
+];
+
+const TOTAL=QS.length;
+let cur=0,results=new Array(TOTAL).fill(null),answered=new Array(TOTAL).fill(false);
+
+function isCorrect(i){const q=QS[i];return q.type==='mc'?results[i]===q.ans:results[i]===q.ans;}
+
+function render(){
+  const el=document.getElementById('main');
+  if(cur>=TOTAL){renderScore(el);return;}
+  const q=QS[cur];
+  const done=answered.filter(Boolean).length;
+  const pct=Math.round((done/TOTAL)*100);
+
+  const dots=QS.map((_,i)=>{
+    let cls='qz-dot ';
+    if(!answered[i])cls+=i===cur?'current':'idle';
+    else cls+=isCorrect(i)?'ok':'bad';
+    return `<div class="${cls}" onclick="jump(${i})" title="Q${i+1}">${i+1}</div>`;
+  }).join('');
+
+  const badge=q.type==='mc'?'<span class="qz-section-badge badge-mc">Multiple choice</span>':'<span class="qz-section-badge badge-tf">True / False</span>';
+  const accentColor=ACCENTS[cur];
+
+  let opts='';
+  if(q.type==='mc'){
+    const L=['A','B','C','D'];
+    opts=q.opts.map((o,i)=>{
+      let cls='opt-btn';
+      if(answered[cur]){if(i===q.ans)cls+=' correct';else if(results[cur]===i)cls+=' wrong';}
+      return `<button class="${cls}" onclick="doMC(${i})" ${answered[cur]?'disabled':''}><span class="opt-letter">${L[i]}</span><span class="opt-text">${o}</span></button>`;
+    }).join('');
+  } else {
+    let tc='tf-btn',fc='tf-btn';
+    if(answered[cur]){
+      if(q.ans===true){tc+=' correct';if(results[cur]===false)fc+=' wrong';}
+      else{fc+=' correct';if(results[cur]===true)tc+=' wrong';}
+    }
+    opts=`<div class="tf-row">
+      <button class="${tc}" onclick="doTF(true)" ${answered[cur]?'disabled':''}><span class="tf-icon">&#10003;</span>True</button>
+      <button class="${fc}" onclick="doTF(false)" ${answered[cur]?'disabled':''}><span class="tf-icon">&#10007;</span>False</button>
+    </div>`;
+  }
+
+  let fb='';
+  if(answered[cur]){
+    const ok=isCorrect(cur);
+    if(ok){fb='<div class="qz-feedback fb-ok">&#10003; Correct! Well done.</div>';}
+    else{
+      let fix=q.type==='mc'?`Correct answer: <b>${['A','B','C','D'][q.ans]}. ${q.opts[q.ans]}</b>`:`Correct answer: <b>${q.ans?'True':'False'}</b>`;
+      fb=`<div class="qz-feedback fb-bad">&#10007; Incorrect. ${fix}</div>`;
+    }
+  }
+
+  const isLast=cur===TOTAL-1;
+  const canNext=answered[cur];
+
+  el.innerHTML=`
+    <div class="qz-progress-row">
+      <div class="qz-bar-bg"><div class="qz-bar-fill" style="width:${pct}%"></div></div>
+      <div class="qz-count">${done}/${TOTAL}</div>
+    </div>
+    <div class="qz-dots">${dots}</div>
+    <div class="qz-card">
+      <div class="qz-card-accent" style="background:${accentColor}"></div>
+      ${badge}
+      <div class="qz-num">Question ${cur+1} of ${TOTAL}</div>
+      <div class="qz-qtext">${q.text}</div>
+      ${opts}
+      ${fb}
+    </div>
+    <div class="qz-nav">
+      <button class="nav-btn" onclick="go(-1)" ${cur===0?'disabled':''}>&#8592; Previous</button>
+      <button class="nav-btn ${canNext?'primary':''}" onclick="${isLast&&canNext?'finish()':'go(1)'}" ${!canNext&&!isLast?'disabled':''}>${isLast&&canNext?'See results &#127881;':'Next &#8594;'}</button>
+    </div>`;
+}
+
+function doMC(i){if(answered[cur])return;results[cur]=i;answered[cur]=true;render();}
+function doTF(v){if(answered[cur])return;results[cur]=v;answered[cur]=true;render();}
+function go(d){cur=Math.max(0,Math.min(TOTAL-1,cur+d));render();}
+function jump(i){cur=i;render();}
+function finish(){cur=TOTAL;render();}
+
+function renderScore(el){
+  let ok=0,mcOk=0,tfOk=0,mcTotal=0,tfTotal=0;
+  QS.forEach((q,i)=>{
+    if(q.type==='mc')mcTotal++;else tfTotal++;
+    if(answered[i]&&isCorrect(i)){ok++;if(q.type==='mc')mcOk++;else tfOk++;}
+  });
+  const pct=Math.round((ok/TOTAL)*100);
+  const bad=TOTAL-ok;
+  let msg,sub,ringBg,ringColor;
+  if(pct>=80){msg='Excellent work!';sub='You really know your cybersecurity.';ringBg='#EAF3DE';ringColor='#27500A';}
+  else if(pct>=60){msg='Good effort!';sub='A bit more review and you will ace it.';ringBg='#FAEEDA';ringColor='#633806';}
+  else{msg='Keep studying!';sub='Review the material and try again.';ringBg='#FCEBEB';ringColor='#A32D2D';}
+
+  el.innerHTML=`
+    <div class="qz-score">
+      <div class="score-ring" style="background:${ringBg};color:${ringColor}">
+        <div class="score-big">${ok}/${TOTAL}</div>
+        <div class="score-pct">${pct}%</div>
+      </div>
+      <div class="score-msg">${msg}</div>
+      <div class="score-sub">${sub}</div>
+      <div class="score-breakdown">
+        <span class="score-pill pill-ok">&#10003; ${ok} correct</span>
+        <span class="score-pill pill-bad">&#10007; ${bad} wrong</span>
+        <span class="score-pill pill-mc">MC: ${mcOk}/${mcTotal}</span>
+        <span class="score-pill pill-tf">T/F: ${tfOk}/${tfTotal}</span>
+      </div>
+      <button class="retry-btn" onclick="reset()">Try again &#8635;</button>
+    </div>`;
+}
+
+function reset(){cur=0;results=new Array(TOTAL).fill(null);answered=new Array(TOTAL).fill(false);render();}
+render();
+</script>
